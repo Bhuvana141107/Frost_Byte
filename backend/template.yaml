@@ -1,0 +1,75 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  CLEAR AIR WINDOW - Member 3 Backend API (Station Comparison & Recommendation Engine)
+  AWS Lambda + API Gateway definition (ready for deployment after Member 4 provisions DynamoDB tables).
+
+Parameters:
+  ReadingsTableName:
+    Type: String
+    Default: AirQualityReadings
+    Description: DynamoDB table name for AirQualityReadings (owned by Member 4)
+  ForecastsTableName:
+    Type: String
+    Default: AirQualityForecasts
+    Description: DynamoDB table name for AirQualityForecasts (owned by Member 4)
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 10
+    MemorySize: 256
+    Environment:
+      Variables:
+        DATA_BACKEND: dynamodb
+        DYNAMODB_READINGS_TABLE: !Ref ReadingsTableName
+        DYNAMODB_FORECASTS_TABLE: !Ref ForecastsTableName
+        FRESH_MAX_MINUTES: '30'
+        DELAYED_MAX_MINUTES: '120'
+        RECOMMENDATION_MIN_HOURS: '6'
+        RECOMMENDATION_MAX_HOURS: '12'
+        FORECAST_STALE_HOURS: '6'
+        CORS_ALLOW_ORIGIN: '*'
+
+Resources:
+  ClearAirWindowApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: prod
+      Cors:
+        AllowMethods: "'GET,OPTIONS'"
+        AllowHeaders: "'Content-Type,Authorization'"
+        AllowOrigin: "'*'"
+
+  RecommendationBackendFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src.lambda_handler.lambda_handler
+      Description: Handles GET /stations and GET /recommendations for CLEAR AIR WINDOW.
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref ReadingsTableName
+        - DynamoDBReadPolicy:
+            TableName: !Ref ForecastsTableName
+      Events:
+        GetStations:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ClearAirWindowApi
+            Path: /stations
+            Method: get
+        GetRecommendations:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ClearAirWindowApi
+            Path: /recommendations
+            Method: get
+
+Outputs:
+  ApiGatewayBaseUrl:
+    Description: Base URL to replace API_GATEWAY_BASE_URL in API_CONTRACT.md
+    Value: !Sub "https://${ClearAirWindowApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
+  LambdaFunctionArn:
+    Description: ARN of the Recommendation Backend Lambda function
+    Value: !GetAtt RecommendationBackendFunction.Arn

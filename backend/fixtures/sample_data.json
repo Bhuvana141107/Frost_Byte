@@ -1,0 +1,147 @@
+{
+  "_notice": "SAMPLE TEST FIXTURES FOR LOCAL DEVELOPMENT ONLY — NOT LIVE AIR QUALITY DATA.",
+  "stations": [
+    {
+      "station_id": "ST001",
+      "station_name": "Chennai Central Station",
+      "location": "Chennai",
+      "lat": 13.0827,
+      "lon": 80.2707,
+      "aqi": 112,
+      "pm25": 45.0,
+      "pm10": 78.0,
+      "relative_minutes_ago": 10
+    },
+    {
+      "station_id": "ST002",
+      "station_name": "Velachery Monitoring Station",
+      "location": "Chennai",
+      "lat": 12.9756,
+      "lon": 80.2207,
+      "aqi": 145,
+      "pm25": 61.0,
+      "pm10": 95.0,
+      "relative_minutes_ago": 60
+    },
+    {
+      "station_id": "ST003",
+      "station_name": "Guindy Ground Station",
+      "location": "Chennai",
+      "lat": 13.0067,
+      "lon": 80.2206,
+      "aqi": null,
+      "pm25": null,
+      "pm10": 64.0,
+      "relative_minutes_ago": 15
+    },
+    {
+      "station_id": "ST004",
+      "station_name": "Ennore Industrial Station",
+      "location": "Chennai",
+      "lat": 13.2165,
+      "lon": 80.3228,
+      "aqi": 168,
+      "pm25": 74.0,
+      "pm10": 118.0,
+      "relative_minutes_ago": 240
+    }
+  ],
+  "forecasts": [
+    {
+      "location_id": "Ground A",
+      "relative_hours_ahead": 1,
+      "predicted_aqi": 148,
+      "pm25": 58.0,
+      "pm10": 92.0,
+      "updated_minutes_ago": 20
+    },
+    {
+      "location_id": "Ground A",
+      "relative_hours_ahead": 2,
+      "predicted_aqi": 135,
+      "pm25": 52.0,
+      "pm10": 85.0,
+      "updated_minutes_ago": 20
+    },
+    {
+      "location_id": "Ground A",
+      "relative_hours_ahead": 3,
+      "predicted_aqi": 110,
+      "pm25": 42.0,
+      "pm10": 72.0,
+      "updated_minutes_ago": 20
+    },
+    {
+      "location_id": "Ground A",
+      "relative_hours_ahead": 4,
+      "predicted_aqi": 118,
+      "pm25": 46.0,
+      "pm10": 76.0,
+      "updated_minutes_ago": 20
+    },
+    {
+      "location_id": "Ground A",
+      "relative_hours_ahead": 5,
+      "predicted_aqi": 140,
+      "pm25": 55.0,
+      "pm10": 88.0,
+      "updated_minutes_ago": 20
+    },
+    {
+      "location_id": "Ground A",
+      "relative_hours_ahead": 6,
+      "predicted_aqi": 160,
+      "pm25": 65.0,
+      "pm10": 102.0,
+      "updated_minutes_ago": 20
+    },
+    {
+      "location_id": "Chennai",
+      "relative_hours_ahead": 1,
+      "predicted_aqi": 152,
+      "pm25": 60.0,
+      "pm10": 95.0,
+      "updated_minutes_ago": 15
+    },
+    {
+      "location_id": "Chennai",
+      "relative_hours_ahead": 2,
+      "predicted_aqi": 124,
+      "pm25": 48.0,
+      "pm10": 80.0,
+      "updated_minutes_ago": 15
+    },
+    {
+      "location_id": "Chennai",
+      "relative_hours_ahead": 3,
+      "predicted_aqi": 104,
+      "pm25": 39.0,
+      "pm10": 68.0,
+      "updated_minutes_ago": 15
+    },
+    {
+      "location_id": "Chennai",
+      "relative_hours_ahead": 4,
+      "predicted_aqi": 132,
+      "pm25": 50.0,
+      "pm10": 82.0,
+      "updated_minutes_ago": 15
+    },
+    {
+      "location_id": "Chennai",
+      "relative_hours_ahead": 5,
+      "predicted_aqi": 149,
+      "pm25": 59.0,
+      "pm10": 94.0,
+      "updated_minutes_ago": 15
+    },
+    {
+      "location_id": "Chennai",
+      "relative_hours_ahead": 6,
+      "predicted_aqi": 165,
+      "pm25": 68.0,
+      "pm10": 108.0,
+      "updated_minutes_ago": 15
+    }
+  ]
+}

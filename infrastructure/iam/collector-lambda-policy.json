@@ -1,0 +1,28 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CollectorDynamoDBWriteOnly",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:PutItem",
+        "dynamodb:BatchWriteItem"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:ap-southeast-2:<ACCOUNT_ID>:table/AirQualityReadings",
+        "arn:aws:dynamodb:ap-southeast-2:<ACCOUNT_ID>:table/AirQualityForecasts"
+      ]
+    },
+    {
+      "Sid": "CollectorCloudWatchLogsWrite",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": [
+        "arn:aws:logs:ap-southeast-2:<ACCOUNT_ID>:log-group:/aws/lambda/clear-air-window-collector:*"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# Member 2 Data Collector Lambda — AWS Deployment Configuration (NO SECRETS)
+# Target Region: ap-southeast-2 (attach CollectorLambdaRoleArn from Member 4 stack outputs)
+# Store OPENAQ_API_KEY in AWS Secrets Manager or SSM Parameter Store — NEVER commit keys.
+
+AWS_REGION=ap-southeast-2
+DYNAMODB_READINGS_TABLE=AirQualityReadings
+DYNAMODB_FORECASTS_TABLE=AirQualityForecasts
+LOG_LEVEL=INFO
+LOCATIONS_FILE=config/locations.json
+FORECAST_HOURS=12
+REQUEST_TIMEOUT_SECONDS=25
+
+# Lambda execution settings (match CloudFormation pre-created log group)
+COLLECTOR_FUNCTION_NAME=clear-air-window-collector
+# COLLECTOR_EXECUTION_ROLE_ARN=<Output CollectorLambdaRoleArn from clear-air-window-infra-dev>
+# OPENAQ_API_KEY_SECRET_ARN=<arn:aws:secretsmanager:ap-southeast-2:<ACCOUNT_ID>:secret:clear-air-window/openaq-api-key>
+# EVENTBRIDGE_SCHEDULE=rate(30 minutes)

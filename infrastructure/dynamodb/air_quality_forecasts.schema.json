@@ -1,0 +1,41 @@
+{
+  "TableName": "AirQualityForecasts",
+  "BillingMode": "PAY_PER_REQUEST",
+  "AttributeDefinitions": [
+    {
+      "AttributeName": "location_id",
+      "AttributeType": "S"
+    },
+    {
+      "AttributeName": "forecast_time",
+      "AttributeType": "S"
+    }
+  ],
+  "KeySchema": [
+    {
+      "AttributeName": "location_id",
+      "KeyType": "HASH"
+    },
+    {
+      "AttributeName": "forecast_time",
+      "KeyType": "RANGE"
+    }
+  ],
+  "SSESpecification": {
+    "Enabled": true
+  },
+  "Tags": [
+    {
+      "Key": "Project",
+      "Value": "ClearAirWindow"
+    },
+    {
+      "Key": "Owner",
+      "Value": "Member4"
+    },
+    {
+      "Key": "ManagedBy",
+      "Value": "CloudFormation"
+    }
+  ]
+}

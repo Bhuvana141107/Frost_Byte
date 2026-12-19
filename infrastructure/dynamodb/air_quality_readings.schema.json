@@ -1,0 +1,41 @@
+{
+  "TableName": "AirQualityReadings",
+  "BillingMode": "PAY_PER_REQUEST",
+  "AttributeDefinitions": [
+    {
+      "AttributeName": "station_id",
+      "AttributeType": "S"
+    },
+    {
+      "AttributeName": "timestamp",
+      "AttributeType": "S"
+    }
+  ],
+  "KeySchema": [
+    {
+      "AttributeName": "station_id",
+      "KeyType": "HASH"
+    },
+    {
+      "AttributeName": "timestamp",
+      "KeyType": "RANGE"
+    }
+  ],
+  "SSESpecification": {
+    "Enabled": true
+  },
+  "Tags": [
+    {
+      "Key": "Project",
+      "Value": "ClearAirWindow"
+    },
+    {
+      "Key": "Owner",
+      "Value": "Member4"
+    },
+    {
+      "Key": "ManagedBy",
+      "Value": "CloudFormation"
+    }
+  ]
+}
