@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@import "./theme.css";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--bg-main);
+    color: var(--text-navy);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--bg-main);
+    color: var(--text-navy);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+    color: var(--text-navy);
+  }
+}
+
+/* Clean minimal scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F7FAFC;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD8E0;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #718493;
+}
+
+/* Professional Environmental Intelligence Cards */
+.glass-panel {
+  background: #FFFFFF;
+  border: 1px solid #E3EBF0;
+  box-shadow: var(--shadow-card);
+}
+
+.glass-panel-glow {
+  background: #FFFFFF;
+  border: 1px solid #B9DFEA;
+  box-shadow: var(--shadow-elevated);
+}
+
+/* Layered Minimal Atmospheric Background: pale-blue gradients + soft flowing wave shapes */
+.atmospheric-grid {
+  background-color: #F7FAFC;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 15% 0%, rgba(234, 244, 250, 0.95) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 10%, rgba(185, 223, 234, 0.24) 0%, transparent 60%),
+    radial-gradient(ellipse 75% 45% at 50% 100%, rgba(234, 244, 250, 0.65) 0%, transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='360' viewBox='0 0 1200 360' preserveAspectRatio='none'%3E%3Cpath d='M0 160 C 260 95, 520 225, 780 155 C 980 102, 1100 130, 1200 150 L 1200 360 L 0 360 Z' fill='%23EAF4FA' fill-opacity='0.48'/%3E%3Cpath d='M0 220 C 320 160, 620 265, 920 205 C 1060 176, 1140 190, 1200 205 L 1200 360 L 0 360 Z' fill='%23B9DFEA' fill-opacity='0.14'/%3E%3Cpath d='M0 125 C 280 75, 560 185, 860 120 C 1030 85, 1130 105, 1200 120' fill='none' stroke='%23397FA8' stroke-opacity='0.06' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+  background-position: top left, top right, bottom center, bottom center;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 340px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
