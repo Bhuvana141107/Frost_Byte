@@ -1,0 +1,60 @@
+{
+  "_instructions": "Canonical location and primary station mappings agreed with the frontend. Do not invent coordinates or external OpenAQ v3 location IDs. Set lat, lon, openaq_location_id, and configured=true only after verifying actual monitoring stations with Members 1 and 3.",
+  "locations": [
+    {
+      "location_id": "loc-northridge",
+      "station_id": "st-nr-01",
+      "location_name": "Northridge Valley",
+      "station_name": "Northridge Valley",
+      "lat": null,
+      "lon": null,
+      "external_source": "openaq_v3",
+      "openaq_location_id": null,
+      "configured": false
+    },
+    {
+      "location_id": "loc-harborfront",
+      "station_id": "st-hf-01",
+      "location_name": "Harborfront District",
+      "station_name": "Harborfront District",
+      "lat": null,
+      "lon": null,
+      "external_source": "openaq_v3",
+      "openaq_location_id": null,
+      "configured": false
+    },
+    {
+      "location_id": "loc-cedarwood",
+      "station_id": "st-cw-01",
+      "location_name": "Cedarwood Heights",
+      "station_name": "Cedarwood Heights",
+      "lat": null,
+      "lon": null,
+      "external_source": "openaq_v3",
+      "openaq_location_id": null,
+      "configured": false
+    },
+    {
+      "location_id": "loc-civic",
+      "station_id": "st-mc-01",
+      "location_name": "Metro Civic Center",
+      "station_name": "Metro Civic Center",
+      "lat": null,
+      "lon": null,
+      "external_source": "openaq_v3",
+      "openaq_location_id": null,
+      "configured": false
+    },
+    {
+      "location_id": "loc-pinecrest",
+      "station_id": "st-pb-01",
+      "location_name": "Pinecrest Basin",
+      "station_name": "Pinecrest Basin",
+      "lat": null,
+      "lon": null,
+      "external_source": "openaq_v3",
+      "openaq_location_id": null,
+      "configured": false
+    }
+  ]
+}
