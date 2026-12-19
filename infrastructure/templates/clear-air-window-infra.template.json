@@ -1,0 +1,658 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "CLEAR AIR WINDOW - Member 4 Core Infrastructure (DynamoDB tables, optional LocationIndex GSI, least-privilege IAM Lambda execution roles, CloudWatch log groups, metric filters, and alarms). Deploy in ap-southeast-2.",
+  "Parameters": {
+    "ProjectName": {
+      "Type": "String",
+      "Default": "clear-air-window",
+      "Description": "Project prefix for naming IAM roles, log groups, and alarms."
+    },
+    "Environment": {
+      "Type": "String",
+      "Default": "dev",
+      "AllowedValues": ["dev", "staging", "prod"],
+      "Description": "Deployment environment tag."
+    },
+    "TargetRegion": {
+      "Type": "String",
+      "Default": "ap-southeast-2",
+      "Description": "Expected AWS region for documentation/validation outputs (CloudFormation provisions resources in the region where the stack is deployed)."
+    },
+    "ReadingsTableName": {
+      "Type": "String",
+      "Default": "AirQualityReadings",
+      "Description": "DynamoDB table name for historical air-quality station observations (API_CONTRACT.md Section 7)."
+    },
+    "ForecastsTableName": {
+      "Type": "String",
+      "Default": "AirQualityForecasts",
+      "Description": "DynamoDB table name for hourly air-quality forecasts (API_CONTRACT.md Section 7)."
+    },
+    "BillingMode": {
+      "Type": "String",
+      "Default": "PAY_PER_REQUEST",
+      "AllowedValues": ["PAY_PER_REQUEST", "PROVISIONED"],
+      "Description": "PAY_PER_REQUEST is cost-conscious for a hackathon ($0 when idle)."
+    },
+    "ReadCapacityUnits": {
+      "Type": "Number",
+      "Default": 1,
+      "MinValue": 1,
+      "Description": "Used only when BillingMode is PROVISIONED."
+    },
+    "WriteCapacityUnits": {
+      "Type": "Number",
+      "Default": 1,
+      "MinValue": 1,
+      "Description": "Used only when BillingMode is PROVISIONED."
+    },
+    "CreateLocationIndex": {
+      "Type": "String",
+      "Default": "false",
+      "AllowedValues": ["true", "false"],
+      "Description": "Optional LocationIndex GSI (PK=location, SK=timestamp) on AirQualityReadings. Default false because Member 3 currently scans and filters case-insensitively."
+    },
+    "EnablePointInTimeRecovery": {
+      "Type": "String",
+      "Default": "true",
+      "AllowedValues": ["true", "false"],
+      "Description": "Enable DynamoDB Point-in-Time Recovery (PITR) for data protection."
+    },
+    "CollectorFunctionName": {
+      "Type": "String",
+      "Default": "clear-air-window-collector",
+      "Description": "Expected Lambda function name for Member 2 data collector."
+    },
+    "ApiFunctionName": {
+      "Type": "String",
+      "Default": "clear-air-window-api",
+      "Description": "Expected Lambda function name for Member 3 backend API."
+    },
+    "LogRetentionDays": {
+      "Type": "Number",
+      "Default": 14,
+      "AllowedValues": [1, 3, 5, 7, 14, 30, 60, 90],
+      "Description": "CloudWatch Logs retention in days (14 keeps hackathon storage cost minimal)."
+    },
+    "EnableAlarms": {
+      "Type": "String",
+      "Default": "true",
+      "AllowedValues": ["true", "false"],
+      "Description": "Create CloudWatch alarms for Lambda errors, throttles, repository errors, and DynamoDB throttling."
+    },
+    "AlarmEmail": {
+      "Type": "String",
+      "Default": "",
+      "Description": "Optional email address for SNS alarm notifications. Leave blank to skip SNS topic creation."
+    }
+  },
+  "Conditions": {
+    "UseProvisionedBilling": {
+      "Fn::Equals": [{ "Ref": "BillingMode" }, "PROVISIONED"]
+    },
+    "ShouldCreateLocationIndex": {
+      "Fn::Equals": [{ "Ref": "CreateLocationIndex" }, "true"]
+    },
+    "ShouldEnablePITR": {
+      "Fn::Equals": [{ "Ref": "EnablePointInTimeRecovery" }, "true"]
+    },
+    "ShouldCreateAlarms": {
+      "Fn::Equals": [{ "Ref": "EnableAlarms" }, "true"]
+    },
+    "HasAlarmEmail": {
+      "Fn::And": [
+        { "Condition": "ShouldCreateAlarms" },
+        { "Fn::Not": [{ "Fn::Equals": [{ "Ref": "AlarmEmail" }, ""] }] }
+      ]
+    }
+  },
+  "Resources": {
+    "AirQualityReadingsTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": { "Ref": "ReadingsTableName" },
+        "BillingMode": { "Ref": "BillingMode" },
+        "AttributeDefinitions": [
+          { "AttributeName": "station_id", "AttributeType": "S" },
+          { "AttributeName": "timestamp", "AttributeType": "S" },
+          {
+            "Fn::If": [
+              "ShouldCreateLocationIndex",
+              { "AttributeName": "location", "AttributeType": "S" },
+              { "Ref": "AWS::NoValue" }
+            ]
+          }
+        ],
+        "KeySchema": [
+          { "AttributeName": "station_id", "KeyType": "HASH" },
+          { "AttributeName": "timestamp", "KeyType": "RANGE" }
+        ],
+        "ProvisionedThroughput": {
+          "Fn::If": [
+            "UseProvisionedBilling",
+            {
+              "ReadCapacityUnits": { "Ref": "ReadCapacityUnits" },
+              "WriteCapacityUnits": { "Ref": "WriteCapacityUnits" }
+            },
+            { "Ref": "AWS::NoValue" }
+          ]
+        },
+        "GlobalSecondaryIndexes": {
+          "Fn::If": [
+            "ShouldCreateLocationIndex",
+            [
+              {
+                "IndexName": "LocationIndex",
+                "KeySchema": [
+                  { "AttributeName": "location", "KeyType": "HASH" },
+                  { "AttributeName": "timestamp", "KeyType": "RANGE" }
+                ],
+                "Projection": { "ProjectionType": "ALL" },
+                "ProvisionedThroughput": {
+                  "Fn::If": [
+                    "UseProvisionedBilling",
+                    {
+                      "ReadCapacityUnits": { "Ref": "ReadCapacityUnits" },
+                      "WriteCapacityUnits": { "Ref": "WriteCapacityUnits" }
+                    },
+                    { "Ref": "AWS::NoValue" }
+                  ]
+                }
+              }
+            ],
+            { "Ref": "AWS::NoValue" }
+          ]
+        },
+        "SSESpecification": {
+          "SSEEnabled": true
+        },
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": {
+            "Fn::If": ["ShouldEnablePITR", true, false]
+          }
+        },
+        "Tags": [
+          { "Key": "Project", "Value": { "Ref": "ProjectName" } },
+          { "Key": "Environment", "Value": { "Ref": "Environment" } },
+          { "Key": "Owner", "Value": "Member4" },
+          { "Key": "ManagedBy", "Value": "CloudFormation" }
+        ]
+      }
+    },
+    "AirQualityForecastsTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": { "Ref": "ForecastsTableName" },
+        "BillingMode": { "Ref": "BillingMode" },
+        "AttributeDefinitions": [
+          { "AttributeName": "location_id", "AttributeType": "S" },
+          { "AttributeName": "forecast_time", "AttributeType": "S" }
+        ],
+        "KeySchema": [
+          { "AttributeName": "location_id", "KeyType": "HASH" },
+          { "AttributeName": "forecast_time", "KeyType": "RANGE" }
+        ],
+        "ProvisionedThroughput": {
+          "Fn::If": [
+            "UseProvisionedBilling",
+            {
+              "ReadCapacityUnits": { "Ref": "ReadCapacityUnits" },
+              "WriteCapacityUnits": { "Ref": "WriteCapacityUnits" }
+            },
+            { "Ref": "AWS::NoValue" }
+          ]
+        },
+        "SSESpecification": {
+          "SSEEnabled": true
+        },
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": {
+            "Fn::If": ["ShouldEnablePITR", true, false]
+          }
+        },
+        "Tags": [
+          { "Key": "Project", "Value": { "Ref": "ProjectName" } },
+          { "Key": "Environment", "Value": { "Ref": "Environment" } },
+          { "Key": "Owner", "Value": "Member4" },
+          { "Key": "ManagedBy", "Value": "CloudFormation" }
+        ]
+      }
+    },
+    "CollectorLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": { "Fn::Sub": "/aws/lambda/${CollectorFunctionName}" },
+        "RetentionInDays": { "Ref": "LogRetentionDays" },
+        "Tags": [
+          { "Key": "Project", "Value": { "Ref": "ProjectName" } },
+          { "Key": "Environment", "Value": { "Ref": "Environment" } },
+          { "Key": "Owner", "Value": "Member2" }
+        ]
+      }
+    },
+    "ApiLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": { "Fn::Sub": "/aws/lambda/${ApiFunctionName}" },
+        "RetentionInDays": { "Ref": "LogRetentionDays" },
+        "Tags": [
+          { "Key": "Project", "Value": { "Ref": "ProjectName" } },
+          { "Key": "Environment", "Value": { "Ref": "Environment" } },
+          { "Key": "Owner", "Value": "Member3" }
+        ]
+      }
+    },
+    "CollectorLambdaRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": { "Fn::Sub": "${ProjectName}-collector-role-${Environment}" },
+        "Description": "Least-privilege execution role for Member 2 data-collector Lambda.",
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": { "Service": "lambda.amazonaws.com" },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": { "Fn::Sub": "${ProjectName}-collector-least-privilege" },
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "CollectorDynamoDBWriteOnly",
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:PutItem",
+                    "dynamodb:BatchWriteItem"
+                  ],
+                  "Resource": [
+                    { "Fn::GetAtt": ["AirQualityReadingsTable", "Arn"] },
+                    { "Fn::GetAtt": ["AirQualityForecastsTable", "Arn"] }
+                  ]
+                },
+                {
+                  "Sid": "CollectorCloudWatchLogsWrite",
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": [
+                    { "Fn::GetAtt": ["CollectorLogGroup", "Arn"] }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "Tags": [
+          { "Key": "Project", "Value": { "Ref": "ProjectName" } },
+          { "Key": "Environment", "Value": { "Ref": "Environment" } },
+          { "Key": "Owner", "Value": "Member2" }
+        ]
+      }
+    },
+    "ApiLambdaRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": { "Fn::Sub": "${ProjectName}-api-role-${Environment}" },
+        "Description": "Least-privilege execution role for Member 3 backend API Lambda.",
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": { "Service": "lambda.amazonaws.com" },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": { "Fn::Sub": "${ProjectName}-api-least-privilege" },
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "ApiDynamoDBReadOnly",
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:Scan",
+                    "dynamodb:Query"
+                  ],
+                  "Resource": [
+                    { "Fn::GetAtt": ["AirQualityReadingsTable", "Arn"] },
+                    { "Fn::GetAtt": ["AirQualityForecastsTable", "Arn"] },
+                    {
+                      "Fn::If": [
+                        "ShouldCreateLocationIndex",
+                        { "Fn::Sub": "${AirQualityReadingsTable.Arn}/index/LocationIndex" },
+                        { "Ref": "AWS::NoValue" }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "Sid": "ApiCloudWatchLogsWrite",
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": [
+                    { "Fn::GetAtt": ["ApiLogGroup", "Arn"] }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "Tags": [
+          { "Key": "Project", "Value": { "Ref": "ProjectName" } },
+          { "Key": "Environment", "Value": { "Ref": "Environment" } },
+          { "Key": "Owner", "Value": "Member3" }
+        ]
+      }
+    },
+    "ApiRepositoryErrorMetricFilter": {
+      "Type": "AWS::Logs::MetricFilter",
+      "Properties": {
+        "LogGroupName": { "Ref": "ApiLogGroup" },
+        "FilterPattern": "?\"Repository failure\" ?\"RepositoryError\" ?\"AccessDeniedException\"",
+        "MetricTransformations": [
+          {
+            "MetricNamespace": "ClearAirWindow/Application",
+            "MetricName": { "Fn::Sub": "ApiRepositoryErrors-${Environment}" },
+            "MetricValue": "1",
+            "DefaultValue": 0
+          }
+        ]
+      }
+    },
+    "CollectorWriteErrorMetricFilter": {
+      "Type": "AWS::Logs::MetricFilter",
+      "Properties": {
+        "LogGroupName": { "Ref": "CollectorLogGroup" },
+        "FilterPattern": "?\"ERROR\" ?\"AccessDeniedException\" ?\"ValidationError\" ?\"ClientError\"",
+        "MetricTransformations": [
+          {
+            "MetricNamespace": "ClearAirWindow/Application",
+            "MetricName": { "Fn::Sub": "CollectorWriteErrors-${Environment}" },
+            "MetricValue": "1",
+            "DefaultValue": 0
+          }
+        ]
+      }
+    },
+    "AlertsTopic": {
+      "Type": "AWS::SNS::Topic",
+      "Condition": "HasAlarmEmail",
+      "Properties": {
+        "TopicName": { "Fn::Sub": "${ProjectName}-alerts-${Environment}" },
+        "Subscription": [
+          {
+            "Protocol": "email",
+            "Endpoint": { "Ref": "AlarmEmail" }
+          }
+        ]
+      }
+    },
+    "CollectorErrorsAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Condition": "ShouldCreateAlarms",
+      "Properties": {
+        "AlarmName": { "Fn::Sub": "${ProjectName}-collector-errors-${Environment}" },
+        "AlarmDescription": "Member 2 collector Lambda invocation errors >= 1 in 5 minutes.",
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Errors",
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "Dimensions": [
+          { "Name": "FunctionName", "Value": { "Ref": "CollectorFunctionName" } }
+        ],
+        "AlarmActions": {
+          "Fn::If": [
+            "HasAlarmEmail",
+            [{ "Ref": "AlertsTopic" }],
+            { "Ref": "AWS::NoValue" }
+          ]
+        }
+      }
+    },
+    "CollectorThrottlesAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Condition": "ShouldCreateAlarms",
+      "Properties": {
+        "AlarmName": { "Fn::Sub": "${ProjectName}-collector-throttles-${Environment}" },
+        "AlarmDescription": "Member 2 collector Lambda throttles >= 1 in 5 minutes.",
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Throttles",
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "Dimensions": [
+          { "Name": "FunctionName", "Value": { "Ref": "CollectorFunctionName" } }
+        ],
+        "AlarmActions": {
+          "Fn::If": [
+            "HasAlarmEmail",
+            [{ "Ref": "AlertsTopic" }],
+            { "Ref": "AWS::NoValue" }
+          ]
+        }
+      }
+    },
+    "ApiErrorsAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Condition": "ShouldCreateAlarms",
+      "Properties": {
+        "AlarmName": { "Fn::Sub": "${ProjectName}-api-errors-${Environment}" },
+        "AlarmDescription": "Member 3 API Lambda invocation errors >= 1 in 5 minutes.",
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Errors",
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "Dimensions": [
+          { "Name": "FunctionName", "Value": { "Ref": "ApiFunctionName" } }
+        ],
+        "AlarmActions": {
+          "Fn::If": [
+            "HasAlarmEmail",
+            [{ "Ref": "AlertsTopic" }],
+            { "Ref": "AWS::NoValue" }
+          ]
+        }
+      }
+    },
+    "ApiThrottlesAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Condition": "ShouldCreateAlarms",
+      "Properties": {
+        "AlarmName": { "Fn::Sub": "${ProjectName}-api-throttles-${Environment}" },
+        "AlarmDescription": "Member 3 API Lambda throttles >= 1 in 5 minutes.",
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Throttles",
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "Dimensions": [
+          { "Name": "FunctionName", "Value": { "Ref": "ApiFunctionName" } }
+        ],
+        "AlarmActions": {
+          "Fn::If": [
+            "HasAlarmEmail",
+            [{ "Ref": "AlertsTopic" }],
+            { "Ref": "AWS::NoValue" }
+          ]
+        }
+      }
+    },
+    "ApiRepositoryErrorsAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Condition": "ShouldCreateAlarms",
+      "Properties": {
+        "AlarmName": { "Fn::Sub": "${ProjectName}-api-repository-errors-${Environment}" },
+        "AlarmDescription": "Alerts on RepositoryError or AccessDeniedException logged by Member 3 API Lambda.",
+        "Namespace": "ClearAirWindow/Application",
+        "MetricName": { "Fn::Sub": "ApiRepositoryErrors-${Environment}" },
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": {
+          "Fn::If": [
+            "HasAlarmEmail",
+            [{ "Ref": "AlertsTopic" }],
+            { "Ref": "AWS::NoValue" }
+          ]
+        }
+      }
+    },
+    "CollectorWriteErrorsAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Condition": "ShouldCreateAlarms",
+      "Properties": {
+        "AlarmName": { "Fn::Sub": "${ProjectName}-collector-write-errors-${Environment}" },
+        "AlarmDescription": "Alerts on ERROR, AccessDeniedException, ValidationError, or ClientError logged by Member 2 collector Lambda.",
+        "Namespace": "ClearAirWindow/Application",
+        "MetricName": { "Fn::Sub": "CollectorWriteErrors-${Environment}" },
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": {
+          "Fn::If": [
+            "HasAlarmEmail",
+            [{ "Ref": "AlertsTopic" }],
+            { "Ref": "AWS::NoValue" }
+          ]
+        }
+      }
+    },
+    "ReadingsThrottledRequestsAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Condition": "ShouldCreateAlarms",
+      "Properties": {
+        "AlarmName": { "Fn::Sub": "${ProjectName}-readings-throttles-${Environment}" },
+        "AlarmDescription": "Alerts when DynamoDB throttles requests on AirQualityReadings.",
+        "Namespace": "AWS/DynamoDB",
+        "MetricName": "ThrottledRequests",
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "Dimensions": [
+          { "Name": "TableName", "Value": { "Ref": "ReadingsTableName" } }
+        ],
+        "AlarmActions": {
+          "Fn::If": [
+            "HasAlarmEmail",
+            [{ "Ref": "AlertsTopic" }],
+            { "Ref": "AWS::NoValue" }
+          ]
+        }
+      }
+    },
+    "ForecastsThrottledRequestsAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Condition": "ShouldCreateAlarms",
+      "Properties": {
+        "AlarmName": { "Fn::Sub": "${ProjectName}-forecasts-throttles-${Environment}" },
+        "AlarmDescription": "Alerts when DynamoDB throttles requests on AirQualityForecasts.",
+        "Namespace": "AWS/DynamoDB",
+        "MetricName": "ThrottledRequests",
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "Dimensions": [
+          { "Name": "TableName", "Value": { "Ref": "ForecastsTableName" } }
+        ],
+        "AlarmActions": {
+          "Fn::If": [
+            "HasAlarmEmail",
+            [{ "Ref": "AlertsTopic" }],
+            { "Ref": "AWS::NoValue" }
+          ]
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "StackRegion": {
+      "Description": "Actual AWS Region where resources were deployed.",
+      "Value": { "Ref": "AWS::Region" }
+    },
+    "ConfiguredTargetRegion": {
+      "Description": "Expected target AWS Region parameter.",
+      "Value": { "Ref": "TargetRegion" }
+    },
+    "ReadingsTableName": {
+      "Description": "Name of the AirQualityReadings DynamoDB table.",
+      "Value": { "Ref": "AirQualityReadingsTable" }
+    },
+    "ReadingsTableArn": {
+      "Description": "ARN of the AirQualityReadings DynamoDB table.",
+      "Value": { "Fn::GetAtt": ["AirQualityReadingsTable", "Arn"] }
+    },
+    "ForecastsTableName": {
+      "Description": "Name of the AirQualityForecasts DynamoDB table.",
+      "Value": { "Ref": "AirQualityForecastsTable" }
+    },
+    "ForecastsTableArn": {
+      "Description": "ARN of the AirQualityForecasts DynamoDB table.",
+      "Value": { "Fn::GetAtt": ["AirQualityForecastsTable", "Arn"] }
+    },
+    "LocationIndexEnabled": {
+      "Description": "Whether the optional LocationIndex GSI was created.",
+      "Value": { "Ref": "CreateLocationIndex" }
+    },
+    "CollectorLambdaRoleArn": {
+      "Description": "IAM execution role ARN for Member 2 collector Lambda.",
+      "Value": { "Fn::GetAtt": ["CollectorLambdaRole", "Arn"] }
+    },
+    "ApiLambdaRoleArn": {
+      "Description": "IAM execution role ARN for Member 3 backend API Lambda.",
+      "Value": { "Fn::GetAtt": ["ApiLambdaRole", "Arn"] }
+    },
+    "CollectorLogGroupName": {
+      "Description": "CloudWatch log group name for Member 2 collector Lambda.",
+      "Value": { "Ref": "CollectorLogGroup" }
+    },
+    "ApiLogGroupName": {
+      "Description": "CloudWatch log group name for Member 3 backend API Lambda.",
+      "Value": { "Ref": "ApiLogGroup" }
+    }
+  }
+}

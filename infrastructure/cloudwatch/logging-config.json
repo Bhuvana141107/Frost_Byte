@@ -1,0 +1,55 @@
+{
+  "logFormat": "JSON",
+  "applicationLogLevel": "INFO",
+  "systemLogLevel": "WARN",
+  "retentionDays": 14,
+  "logGroups": {
+    "collector": "/aws/lambda/clear-air-window-collector",
+    "api": "/aws/lambda/clear-air-window-api"
+  },
+  "requiredFields": [
+    "timestamp",
+    "level",
+    "service",
+    "request_id",
+    "event",
+    "status"
+  ],
+  "forbiddenFields": [
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY",
+    "AWS_SESSION_TOKEN",
+    "api_key",
+    "apikey",
+    "authorization",
+    "password",
+    "secret",
+    "token"
+  ],
+  "redactionPolicy": {
+    "redactHeaders": [
+      "Authorization",
+      "X-Api-Key",
+      "Cookie"
+    ],
+    "redactEnvVars": true,
+    "logRawExternalApiResponses": false,
+    "logFullEventPayload": false
+  },
+  "metricFilters": [
+    {
+      "name": "ApiRepositoryErrors",
+      "logGroup": "/aws/lambda/clear-air-window-api",
+      "filterPattern": "?\"Repository failure\" ?\"RepositoryError\" ?\"AccessDeniedException\"",
+      "metricNamespace": "ClearAirWindow/Application",
+      "metricName": "ApiRepositoryErrors-${Environment}"
+    },
+    {
+      "name": "CollectorWriteErrors",
+      "logGroup": "/aws/lambda/clear-air-window-collector",
+      "filterPattern": "?\"ERROR\" ?\"AccessDeniedException\" ?\"ValidationError\" ?\"ClientError\"",
+      "metricNamespace": "ClearAirWindow/Application",
+      "metricName": "CollectorWriteErrors-${Environment}"
+    }
+  ]
+}

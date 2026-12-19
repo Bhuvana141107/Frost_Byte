@@ -1,0 +1,21 @@
+{
+  "_note": "Reference alignment config for Member 3 deployment (do NOT modify Member 3 branch without coordination). Apply after Member 4 stack clear-air-window-infra-dev is deployed in ap-southeast-2.",
+  "functionName": "clear-air-window-api",
+  "region": "ap-southeast-2",
+  "executionRoleOutput": "ApiLambdaRoleArn",
+  "replacesPolicy": "DynamoDBReadPolicy (SAM broad read policy)",
+  "environmentVariables": {
+    "DATA_BACKEND": "dynamodb",
+    "AWS_REGION": "ap-southeast-2",
+    "DYNAMODB_READINGS_TABLE": "AirQualityReadings",
+    "DYNAMODB_FORECASTS_TABLE": "AirQualityForecasts",
+    "FRESH_MAX_MINUTES": "30",
+    "DELAYED_MAX_MINUTES": "120",
+    "RECOMMENDATION_MIN_HOURS": "6",
+    "RECOMMENDATION_MAX_HOURS": "12",
+    "FORECAST_STALE_HOURS": "6",
+    "ESTIMATE_AQI_FROM_PM": "false",
+    "CORS_ALLOW_ORIGIN": "*"
+  },
+  "logGroupName": "/aws/lambda/clear-air-window-api"
+}

@@ -1,0 +1,15 @@
+[
+  { "ParameterKey": "ProjectName", "ParameterValue": "clear-air-window" },
+  { "ParameterKey": "Environment", "ParameterValue": "dev" },
+  { "ParameterKey": "TargetRegion", "ParameterValue": "ap-southeast-2" },
+  { "ParameterKey": "ReadingsTableName", "ParameterValue": "AirQualityReadings" },
+  { "ParameterKey": "ForecastsTableName", "ParameterValue": "AirQualityForecasts" },
+  { "ParameterKey": "BillingMode", "ParameterValue": "PAY_PER_REQUEST" },
+  { "ParameterKey": "CreateLocationIndex", "ParameterValue": "false" },
+  { "ParameterKey": "EnablePointInTimeRecovery", "ParameterValue": "true" },
+  { "ParameterKey": "CollectorFunctionName", "ParameterValue": "clear-air-window-collector" },
+  { "ParameterKey": "ApiFunctionName", "ParameterValue": "clear-air-window-api" },
+  { "ParameterKey": "LogRetentionDays", "ParameterValue": "14" },
+  { "ParameterKey": "EnableAlarms", "ParameterValue": "true" },
+  { "ParameterKey": "AlarmEmail", "ParameterValue": "" }
+]

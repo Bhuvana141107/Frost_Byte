@@ -1,0 +1,32 @@
+{
+  "indexName": "LocationIndex",
+  "enabledByDefault": false,
+  "tableName": "AirQualityReadings",
+  "rationale": "Member 3's DynamoDBRepository.get_stations_with_latest_readings() currently uses table.scan() and filters location case-insensitively in Python, and /stations also supports lat/lon queries without a location parameter. Because DynamoDB GSI keys are case-sensitive and this hackathon dataset is small, LocationIndex is NOT created by default (CloudFormation parameter CreateLocationIndex=false) to avoid unnecessary write/storage overhead. Enable CreateLocationIndex=true only after Member 3 switches exact-location lookups to Query on LocationIndex.",
+  "attributeDefinitions": [
+    {
+      "AttributeName": "location",
+      "AttributeType": "S"
+    },
+    {
+      "AttributeName": "timestamp",
+      "AttributeType": "S"
+    }
+  ],
+  "globalSecondaryIndex": {
+    "IndexName": "LocationIndex",
+    "KeySchema": [
+      {
+        "AttributeName": "location",
+        "KeyType": "HASH"
+      },
+      {
+        "AttributeName": "timestamp",
+        "KeyType": "RANGE"
+      }
+    ],
+    "Projection": {
+      "ProjectionType": "ALL"
+    }
+  }
+}

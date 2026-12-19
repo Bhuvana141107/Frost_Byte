@@ -1,0 +1,137 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "CLEAR AIR WINDOW - Standalone CloudWatch Alarms Template (Member 4). Use only if deploying alarms separately from clear-air-window-infra.template.json.",
+  "Parameters": {
+    "Environment": {
+      "Type": "String",
+      "Default": "dev",
+      "AllowedValues": ["dev", "staging", "prod"]
+    },
+    "ReadingsTableName": {
+      "Type": "String",
+      "Default": "AirQualityReadings"
+    },
+    "ForecastsTableName": {
+      "Type": "String",
+      "Default": "AirQualityForecasts"
+    },
+    "CollectorFunctionName": {
+      "Type": "String",
+      "Default": "clear-air-window-collector"
+    },
+    "ApiFunctionName": {
+      "Type": "String",
+      "Default": "clear-air-window-api"
+    }
+  },
+  "Resources": {
+    "CollectorErrorsAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmName": { "Fn::Sub": "clear-air-window-collector-errors-${Environment}" },
+        "AlarmDescription": "Alerts when the Member 2 collector Lambda records invocation errors.",
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Errors",
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "Dimensions": [
+          { "Name": "FunctionName", "Value": { "Ref": "CollectorFunctionName" } }
+        ]
+      }
+    },
+    "CollectorThrottlesAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmName": { "Fn::Sub": "clear-air-window-collector-throttles-${Environment}" },
+        "AlarmDescription": "Alerts when the Member 2 collector Lambda is throttled.",
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Throttles",
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "Dimensions": [
+          { "Name": "FunctionName", "Value": { "Ref": "CollectorFunctionName" } }
+        ]
+      }
+    },
+    "ApiErrorsAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmName": { "Fn::Sub": "clear-air-window-api-errors-${Environment}" },
+        "AlarmDescription": "Alerts when the Member 3 backend API Lambda records invocation errors.",
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Errors",
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "Dimensions": [
+          { "Name": "FunctionName", "Value": { "Ref": "ApiFunctionName" } }
+        ]
+      }
+    },
+    "ApiThrottlesAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmName": { "Fn::Sub": "clear-air-window-api-throttles-${Environment}" },
+        "AlarmDescription": "Alerts when the Member 3 backend API Lambda is throttled.",
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Throttles",
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "Dimensions": [
+          { "Name": "FunctionName", "Value": { "Ref": "ApiFunctionName" } }
+        ]
+      }
+    },
+    "ReadingsThrottledRequestsAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmName": { "Fn::Sub": "clear-air-window-readings-throttles-${Environment}" },
+        "AlarmDescription": "Alerts when DynamoDB throttles requests on AirQualityReadings.",
+        "Namespace": "AWS/DynamoDB",
+        "MetricName": "ThrottledRequests",
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "Dimensions": [
+          { "Name": "TableName", "Value": { "Ref": "ReadingsTableName" } }
+        ]
+      }
+    },
+    "ForecastsThrottledRequestsAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmName": { "Fn::Sub": "clear-air-window-forecasts-throttles-${Environment}" },
+        "AlarmDescription": "Alerts when DynamoDB throttles requests on AirQualityForecasts.",
+        "Namespace": "AWS/DynamoDB",
+        "MetricName": "ThrottledRequests",
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "Dimensions": [
+          { "Name": "TableName", "Value": { "Ref": "ForecastsTableName" } }
+        ]
+      }
+    }
+  }
+}
