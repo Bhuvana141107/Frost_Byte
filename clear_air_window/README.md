@@ -1,4 +1,4 @@
-# CLEAR AIR WINDOW — Data Collection Module (Member 2)
+# CLEAR AIR WINDOW — Data Collection Module 
 
 Data-collection component for **CLEAR AIR WINDOW** (Winter Hacks 2026, Team Frost_Byte).
 It collects latest air-quality observations and hourly particulate forecasts, validates
