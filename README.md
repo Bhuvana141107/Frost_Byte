@@ -396,8 +396,8 @@ The optional US EPA PM-based estimator is an estimate using 24-hour breakpoints 
 - **Hackathon:** Winter Hacks 2026
 - **Team:** Frost_Byte
 - **Repository:** [GitHub – Frost_Byte](https://github.com/Bhuvana141107/Frost_Byte)
-github deployed link : 
-AWS Deployed Link:https://csij6a1df2--frost-byte.amplify.app/
+- **github deployed link :** https://bhuvana141107.github.io/Frost_Byte/
+- **AWS Deployed Link:** https://csij6a1df2--frost-byte.amplify.app/
 ---
 
 ### Know your air. Compare your surroundings. Find a relatively better window. ❄️
