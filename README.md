@@ -7,10 +7,10 @@ This branch combines all four team members' contributions for **CLEAR AIR WINDOW
 | Path | Owner | Description |
 |---|---|---|
 | `API_CONTRACT.md` | Shared (`origin/main`) | Authoritative API & DynamoDB contract (unchanged) |
-| `frontend/` | Member 1 (`origin/frontend`) | React 19 + Vite 8 + TypeScript 7 UI + reviewed local integration compatibility fixes (`frontend/README.md`, `frontend/.env.example`) |
-| `clear_air_window/` | Member 2 (`origin/data-collection`) | OpenAQ v3 & Open-Meteo data collector, validation, DynamoDB writer & EventBridge Lambda (`clear_air_window/README.md`) |
-| `backend/` | Member 3 (`origin/recommendation-engine`) | Station comparison & recommendation engine Lambda + SAM API Gateway template |
-| `infrastructure/`, `config/`, `scripts/`, `tests/`, `docs/` | Member 4 (`origin/database-integration`) | DynamoDB schemas, least-privilege IAM, CloudWatch logging & 8 alarms, CloudFormation IaC (`ap-southeast-2`), integration adapters, unified local server (`local_app_server.py`), validation scripts & 44 offline tests |
+| `frontend/` |Pandeti Poojitha (`origin/frontend`) | React 19 + Vite 8 + TypeScript 7 UI + reviewed local integration compatibility fixes (`frontend/README.md`, `frontend/.env.example`) |
+| `clear_air_window/` | Chamarthi Nishitha (`origin/data-collection`) | OpenAQ v3 & Open-Meteo data collector, validation, DynamoDB writer & EventBridge Lambda (`clear_air_window/README.md`) |
+| `backend/` | Bhuvana Rani (`origin/recommendation-engine`) | Station comparison & recommendation engine Lambda + SAM API Gateway template |
+| `infrastructure/`, `config/`, `scripts/`, `tests/`, `docs/` | Bhavana Laxmi (`origin/database-integration`) | DynamoDB schemas, least-privilege IAM, CloudWatch logging & 8 alarms, CloudFormation IaC (`ap-southeast-2`), integration adapters, unified local server (`local_app_server.py`), validation scripts & 44 offline tests |
 
 ## Run the Complete Application Locally
 
