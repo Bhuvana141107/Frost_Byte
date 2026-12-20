@@ -369,9 +369,9 @@ CLEAR AIR WINDOW follows explicit data-quality rules:
 | DynamoDB infrastructure templates | Prepared |
 | IAM and CloudWatch configuration | Prepared |
 | Local integration testing | Completed as reported |
-| Verified real station mappings | Pending |
-| Live AWS deployment | Pending |
-| End-to-end live data verification | Pending |
+| Verified real station mappings | Implemented |
+| Live AWS deployment | Implemented |
+| End-to-end live data verification | Implemented |
 
 ### Important Data Limitation
 
@@ -396,7 +396,7 @@ The optional US EPA PM-based estimator is an estimate using 24-hour breakpoints 
 - **Hackathon:** Winter Hacks 2026
 - **Team:** Frost_Byte
 - **Repository:** [GitHub – Frost_Byte](https://github.com/Bhuvana141107/Frost_Byte)
-
+AWS Deployed Link:https://csij6a1df2--frost-byte.amplify.app/
 ---
 
 ### Know your air. Compare your surroundings. Find a relatively better window. ❄️
